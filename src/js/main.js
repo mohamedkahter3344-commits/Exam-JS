@@ -34,6 +34,30 @@ const modalFat = document.getElementById("modal-fat");
 const ingrendientsFood = document.getElementById("ingrendientsFood");
 const instructionFood = document.getElementById("instructionFood");
 const videoMeal = document.getElementById("videoMeal");
+const CaloriesPerServing = document.getElementById("CaloriesPerServing");
+const totalCalorie = document.getElementById("totalCalorie");
+
+const perceProtein = document.getElementById("perceProtein");
+const proteinNumber = document.getElementById("proteinNumber");
+const carbsNumber = document.getElementById("carbsNumber");
+const parceCarbs = document.getElementById("parceCarbs");
+const fatNumber = document.getElementById("fatNumber");
+const parceFat = document.getElementById("parceFat");
+const fiberNumber = document.getElementById("fiberNumber");
+const parceFiber = document.getElementById("parceFiber");
+const sugarNumber = document.getElementById("sugarNumber");
+const parceSugar = document.getElementById("parceSugar");
+const satFatNumber = document.getElementById("satFatNumber");
+const parceSatFat = document.getElementById("parceSatFat");
+const cholesNumber = document.getElementById("cholesNumber");
+const sodiumNumber = document.getElementById("sodiumNumber");
+const gridViewBtn = document.getElementById("grid-view-btn");
+const listViewBtn = document.getElementById("list-view-btn");
+const categoriesGrid = document.getElementById("categories-grid");
+const recipesCount = document.getElementById("recipes-count");
+const btnArea = document.getElementById("btnArea");
+
+let recipeCards;
 
 function hideAllSections() {
   sections.forEach((section) => {
@@ -86,16 +110,37 @@ function handleNavigation(linkIndex, sectionIndexes) {
   });
 }
 
-async function getAllMeal() {
+// Get All Meal
+
+async function getAllMeal(
+  value = "Chicken",
+  type = "category",
+  isInitial = false,
+) {
   try {
-    loading.classList.remove("loading");
-    let resp = await fetch(
-      "https://nutriplan-api.vercel.app/api/meals/search?q=chicken&page=1&limit=25",
-    );
+    recipesGrid.innerHTML = `
+      <div class="col-span-full flex flex-col items-center justify-center py-16">
+        <i class="fa-solid fa-spinner fa-spin text-3xl text-emerald-600 mb-3"></i>
+        <p class="text-sm text-gray-500">Loading recipes...</p>
+      </div>
+    `;
 
-    let req = await resp.json();
+    let url;
 
-    let allMeal = req.results;
+    if (isInitial) {
+      url = `https://nutriplan-api.vercel.app/api/meals/search?q=${value.toLowerCase()}&page=1&limit=25`;
+    } else if (type === "category") {
+      url = `https://nutriplan-api.vercel.app/api/meals/filter?category=${value}&page=1&limit=25`;
+    } else if (type === "area") {
+      url = `https://nutriplan-api.vercel.app/api/meals/filter?area=${value}&page=1&limit=25`;
+    }
+
+    const req = await fetch(url);
+    const resp = await req.json();
+
+    const allMeal = resp.results;
+
+    recipesCount.innerHTML = `Showing ${allMeal.length} recipes`;
 
     let mealBox = "";
 
@@ -156,7 +201,18 @@ async function getAllMeal() {
         `;
     }
     recipesGrid.innerHTML = mealBox;
-    const recipeCards = document.querySelectorAll(".recipe-card");
+    if (allMeal.length === 0) {
+      recipesGrid.innerHTML = `
+        <div class="flex flex-col items-center justify-center py-12 text-center">
+            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                <i class="text-2xl text-gray-400" data-fa-i2svg=""><svg class="svg-inline--fa fa-magnifying-glass" data-prefix="fas" data-icon="magnifying-glass" role="img" viewBox="0 0 512 512" aria-hidden="true" data-fa-i2svg=""><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376C296.3 401.1 253.9 416 208 416 93.1 416 0 322.9 0 208S93.1 0 208 0 416 93.1 416 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"></path></svg></i>
+            </div>
+            <p class="text-gray-500 text-lg">No recipes found. Try a different search term.</p>
+        </div>
+        `;
+    }
+    recipeCards = document.querySelectorAll(".recipe-card");
+
     for (let j = 0; j < recipeCards.length; j++) {
       recipeCards[j].addEventListener("click", function (e) {
         e.stopPropagation();
@@ -182,16 +238,18 @@ async function getAllMeal() {
         </p>
       </div>
     `;
-  } finally {
-    setTimeout(() => {
-      loading.classList.add("loading");
-    }, 3000);
   }
 }
-
-getAllMeal();
+loading.classList.remove("loading");
+getAllMeal("Chicken", "category", true).finally(() => {
+  setTimeout(() => {
+    loading.classList.add("loading");
+  }, 3000);
+});
 
 let meal;
+
+// Get Desc Meal
 
 async function getDescMeal(specialMealId) {
   try {
@@ -244,6 +302,8 @@ async function getDescMeal(specialMealId) {
 
 let mealDetail;
 
+// Get analyzeNutrition
+
 async function analyzeNutrition(mealData) {
   try {
     ingrendientsFood.innerHTML = `
@@ -284,6 +344,11 @@ async function analyzeNutrition(mealData) {
     );
 
     logMealBtn.disabled = true;
+
+    document.getElementById("loadingNitroin").classList.remove("hidden");
+    document
+      .getElementById("nutrition-facts-container")
+      .classList.add("hidden");
     const ingredients = mealData.ingredients.map(
       (item) => `${item.measure} ${item.ingredient}`,
     );
@@ -323,7 +388,7 @@ async function analyzeNutrition(mealData) {
     logMealBtn.innerHTML = `
       <span class="flex items-center justify-center gap-2">
         <i class="fa-solid fa-utensils"></i>
-        <span>Log Meal</span>
+        <span>Log This Meal</span>
       </span>
     `;
 
@@ -337,6 +402,11 @@ async function analyzeNutrition(mealData) {
     logMealBtn.classList.add("bg-blue-600", "hover:bg-blue-700", "text-white");
 
     logMealBtn.disabled = false;
+
+    document.getElementById("loadingNitroin").classList.add("hidden");
+    document
+      .getElementById("nutrition-facts-container")
+      .classList.remove("hidden");
 
     let ingredientBox = "";
 
@@ -360,15 +430,60 @@ async function analyzeNutrition(mealData) {
     ingrendientsFood.innerHTML = ingredientBox;
 
     if (meal.youtube) {
-      const videoId = new URL(meal.youtube).searchParams.get("v");
+      try {
+        const videoId = new URL(meal.youtube).searchParams.get("v");
 
-      if (videoId) {
-        videoMeal.querySelector("iframe").src =
-          `https://www.youtube.com/embed/${videoId}`;
+        if (videoId) {
+          videoMeal.querySelector("iframe").src =
+            `https://www.youtube.com/embed/${videoId}`;
+
+          document.getElementById("videoSection").classList.remove("hidden");
+        } else {
+          document.getElementById("videoSection").classList.add("hidden");
+        }
+      } catch (error) {
+        document.getElementById("videoSection").classList.add("hidden");
       }
-    } else if (meal.youtube === "") {
+    } else {
       document.getElementById("videoSection").classList.add("hidden");
     }
+
+    CaloriesPerServing.innerHTML = `${Math.round(
+      mealDetail.data.perServing.calories,
+    )}`;
+    totalCalorie.innerHTML = `Total:${mealDetail.data.totals.calories} cal`;
+
+    const protein = mealDetail.data.perServing.protein;
+    const carbs = mealDetail.data.perServing.carbs;
+    const fat = mealDetail.data.perServing.fat;
+    const fiber = mealDetail.data.perServing.fiber;
+    const sugar = mealDetail.data.perServing.sugar;
+    const saturatedFat = mealDetail.data.perServing.saturatedFat;
+
+    const max = Math.max(protein, carbs, fat, fiber, sugar, saturatedFat);
+
+    const proteinPercent = (protein / max) * 100;
+    const carbsPercent = (carbs / max) * 100;
+    const fatPercent = (fat / max) * 100;
+    const fiberPercent = (fiber / max) * 100;
+    const sugarPercent = (sugar / max) * 100;
+    const saturatedFatPercent = (saturatedFat / max) * 100;
+
+    perceProtein.style.width = `${proteinPercent}%`;
+    proteinNumber.innerHTML = `${protein}g`;
+    parceCarbs.style.width = `${carbsPercent}%`;
+    carbsNumber.innerHTML = `${carbs}g`;
+    parceFat.style.width = `${fatPercent}%`;
+    fatNumber.innerHTML = `${fat}g`;
+    parceFiber.style.width = `${fiberPercent}%`;
+    fiberNumber.innerHTML = `${fiber}g`;
+    parceSugar.style.width = `${sugarPercent}%`;
+    sugarNumber.innerHTML = `${sugar}g`;
+    parceSatFat.style.width = `${saturatedFatPercent}%`;
+    satFatNumber.innerHTML = `${saturatedFat}g`;
+
+    cholesNumber.innerHTML = `${mealDetail.data.perServing.cholesterol}mg`;
+    sodiumNumber.innerHTML = `${mealDetail.data.perServing.sodium}mg`;
   } catch (error) {
     console.error("Nutrition Error:", error);
 
@@ -418,3 +533,256 @@ decreaseServings.addEventListener("click", function () {
     mealServings.value = currentValue - 0.5;
   }
 });
+
+listViewBtn.addEventListener("click", function () {
+  recipesGrid.classList.replace("grid-cols-4", "grid-cols-2");
+  recipesGrid.classList.replace("gap-5", "gap-4");
+
+  this.classList.add("rounded-md", "bg-white", "shadow-sm");
+  gridViewBtn.classList.remove("rounded-md", "bg-white", "shadow-sm");
+
+  for (const mealCard of recipeCards) {
+    mealCard.classList.add("flex", "flex-row", "h-40");
+
+    const imageContainer = mealCard.children[0];
+
+    imageContainer.classList.replace("h-48", "h-full");
+    imageContainer.classList.add("w-48", "shrink-0");
+  }
+});
+
+gridViewBtn.addEventListener("click", function () {
+  recipesGrid.classList.replace("grid-cols-2", "grid-cols-4");
+  recipesGrid.classList.replace("gap-4", "gap-5");
+
+  this.classList.add("rounded-md", "bg-white", "shadow-sm");
+  listViewBtn.classList.remove("rounded-md", "bg-white", "shadow-sm");
+
+  for (const mealCard of recipeCards) {
+    mealCard.classList.remove("flex", "flex-row", "h-40");
+
+    const imageContainer = mealCard.children[0];
+
+    imageContainer.classList.replace("h-full", "h-48");
+    imageContainer.classList.remove("w-48", "shrink-0");
+  }
+});
+
+async function getMealByCategorie() {
+  try {
+    let req = await fetch(
+      "https://nutriplan-api.vercel.app/api/meals/categories",
+    );
+    let resp = await req.json();
+
+    let categoryMeal = resp.results;
+
+    const category = {
+      Beef: [
+        "bg-gradient-to-br from-red-50 to-rose-50",
+        "fa-drumstick-bite",
+        "bg-gradient-to-br from-red-400 to-rose-500",
+        "border-red-200",
+        "hover:border-red-400",
+      ],
+      Chicken: [
+        "bg-gradient-to-br from-amber-50 to-orange-50",
+        "fa-drumstick-bite",
+        "bg-gradient-to-br from-amber-400 to-orange-500",
+        "border-amber-200",
+        "hover:border-amber-400",
+      ],
+      Dessert: [
+        "bg-gradient-to-br from-pink-50 to-rose-50",
+        "fa-cake-candles",
+        "bg-gradient-to-br from-pink-400 to-rose-500",
+        "border-pink-200",
+        "hover:border-pink-400",
+      ],
+      Lamb: [
+        "bg-gradient-to-br from-orange-50 to-amber-50",
+        "fa-drumstick-bite",
+        "bg-gradient-to-br from-orange-400 to-amber-500",
+        "border-orange-200",
+        "hover:border-orange-400",
+      ],
+      Miscellaneous: [
+        "bg-gradient-to-br from-green-50 to-emerald-50",
+        "fa-bowl-rice",
+        "bg-gradient-to-br from-slate-400 to-gray-500",
+        "border-green-200",
+        "hover:border-green-400",
+      ],
+      Pasta: [
+        "bg-gradient-to-br from-yellow-50 to-amber-50",
+        "fa-bowl-food",
+        "bg-gradient-to-br from-yellow-400 to-amber-500",
+        "border-yellow-200",
+        "hover:border-yellow-400",
+      ],
+      Pork: [
+        "bg-gradient-to-br from-red-50 to-pink-50",
+        "fa-bacon",
+        "bg-gradient-to-br from-red-400 to-pink-500",
+        "border-pink-200",
+        "hover:border-pink-400",
+      ],
+      Seafood: [
+        "bg-gradient-to-br from-sky-50 to-blue-50",
+        "fa-fish",
+        "bg-gradient-to-br from-sky-400 to-blue-500",
+        "border-cyan-200",
+        "hover:border-cyan-400",
+      ],
+      Side: [
+        "bg-gradient-to-br from-green-50 to-emerald-50",
+        "fa-bowl-rice",
+        "bg-gradient-to-br from-green-400 to-emerald-500",
+        "border-green-200",
+        "hover:border-green-400",
+      ],
+      Starter: [
+        "bg-gradient-to-br from-cyan-50 to-teal-50",
+        "fa-utensils",
+        "bg-gradient-to-br from-cyan-400 to-teal-500",
+        "border-cyan-200",
+        "hover:border-cyan-400",
+      ],
+      Vegan: [
+        "bg-gradient-to-br from-emerald-50 to-green-50",
+        "fa-leaf",
+        "bg-gradient-to-br from-emerald-400 to-green-500",
+        "border-emerald-200",
+        "hover:border-emerald-400",
+      ],
+      Vegetarian: [
+        "bg-gradient-to-br from-lime-50 to-green-50",
+        "fa-seedling",
+        "bg-gradient-to-br from-lime-400 to-green-500",
+        "border-lime-200",
+        "hover:border-lime-400",
+      ],
+    };
+
+    const defaultStyle = [
+      "bg-gradient-to-br from-emerald-50 to-teal-50",
+      "fa-utensils",
+      "bg-gradient-to-br from-emerald-400 to-green-500",
+      "border-emerald-200",
+      "hover:border-emerald-400",
+    ];
+
+    let categoryBox = "";
+
+    for (let i = 0; i < categoryMeal.length; i++) {
+      const [bgCard, icon, iconBg, borderColor, borderHover] =
+        category[categoryMeal[i].name] || defaultStyle;
+
+      categoryBox += `
+        <div
+              class="category-card ${bgCard} rounded-xl p-3 border ${borderColor} ${borderHover} hover:shadow-md cursor-pointer transition-all group"
+              data-category="${categoryMeal[i].name}"
+            >
+              <div class="flex items-center gap-2.5">
+                <div
+                  class="text-white w-9 h-9 ${iconBg} rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm"
+                >
+                  <i class="fa-solid ${icon}"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-gray-900">${categoryMeal[i].name}</h3>
+                </div>
+              </div>
+            </div>
+        `;
+    }
+
+    categoriesGrid.innerHTML = categoryBox;
+    const categoryCard = document.querySelectorAll(".category-card");
+    for (let j = 0; j < categoryCard.length; j++) {
+      categoryCard[j].addEventListener("click", function () {
+        const categoryName = categoryCard[j].getAttribute("data-category");
+
+        getAllMeal(categoryName);
+      });
+    }
+  } catch (error) {
+    console.error("Error fetching categories:", error);
+  }
+}
+
+getMealByCategorie();
+
+async function getByArea() {
+  try {
+    recipesGrid.innerHTML = `
+      <div class="col-span-full flex flex-col items-center justify-center py-16">
+        <i class="fa-solid fa-spinner fa-spin text-3xl text-emerald-600 mb-3"></i>
+        <p class="text-sm text-gray-500">Loading recipes...</p>
+      </div>
+    `;
+    let req = await fetch("https://nutriplan-api.vercel.app/api/meals/areas");
+    let resp = await req.json();
+
+    let data = resp.results;
+    console.log(data);
+
+    let mealArea = "";
+
+    mealArea += `
+            <button
+            data-area = "all"
+              class="px-4 py-2 bg-emerald-600 text-white rounded-full font-medium text-sm whitespace-nowrap hover:bg-emerald-700 transition-all"
+            >
+              All Cuisines
+            </button>
+  `;
+
+    for (let i = 0; i < data.length; i++) {
+      if (i === 8) {
+        break;
+      }
+      mealArea += `
+  <button
+  data-area = ${data[i].name}
+    class="px-4 py-2 bg-gray-100 text-gray-700 rounded-full font-medium text-sm whitespace-nowrap hover:bg-gray-200 transition-all"
+  >
+    ${data[i].name}
+  </button>
+`;
+    }
+
+    btnArea.innerHTML = mealArea;
+    let btnNameArea = btnArea.querySelectorAll("button");
+
+    for (let j = 0; j < btnNameArea.length; j++) {
+      btnNameArea[j].addEventListener("click", function () {
+        for (let i = 0; i < btnNameArea.length; i++) {
+          btnNameArea[i].classList.replace("bg-emerald-600", "bg-gray-100");
+
+          btnNameArea[i].classList.replace("text-white", "text-gray-700");
+
+          btnNameArea[i].classList.replace(
+            "hover:bg-emerald-700",
+            "hover:bg-gray-200",
+          );
+        }
+
+        this.classList.replace("bg-gray-100", "bg-emerald-600");
+
+        this.classList.replace("text-gray-700", "text-white");
+
+        this.classList.replace("hover:bg-gray-200", "hover:bg-emerald-700");
+        const areaName = this.getAttribute("data-area");
+
+        if (areaName === "all") {
+          getAllMeal("Chicken", "category", true);
+        } else {
+          getAllMeal(areaName, "area");
+        }
+      });
+    }
+  } catch (error) {}
+}
+
+getByArea();
