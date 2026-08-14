@@ -56,7 +56,29 @@ const listViewBtn = document.getElementById("list-view-btn");
 const categoriesGrid = document.getElementById("categories-grid");
 const recipesCount = document.getElementById("recipes-count");
 const btnArea = document.getElementById("btnArea");
+const searchInput = document.getElementById("search-input");
+const confirmLogMeal = document.getElementById("confirm-log-meal");
+const foodlogDate = document.getElementById("foodlog-date");
 
+// prograss
+// Calories
+const caloriesSaveMeal = document.getElementById("caloriesSaveMeal");
+const caloriesParcentSave = document.getElementById("caloriesParcentSave");
+const caloriesNumberSavee = document.getElementById("caloriesNumberSave");
+// protein
+const proteinSaveMeal = document.getElementById("proteinSaveMeal");
+const proteinParcentSave = document.getElementById("proteinParcentSave");
+const proteinNumberSave = document.getElementById("proteinNumberSave");
+// carbs
+const carbsSaveMeal = document.getElementById("carbsSaveMeal");
+const carbsParcentSave = document.getElementById("carbsParcentSave");
+const carbsNumberSave = document.getElementById("carbsNumberSave");
+// Fat
+const fatSaveMeal = document.getElementById("fatSaveMeal");
+const fatParcentSave = document.getElementById("fatParcentSave");
+const fatNumberSave = document.getElementById("fatNumberSave");
+const loggedItemsList = document.getElementById("logged-items-list");
+const clearFoodlog = document.getElementById("clear-foodlog");
 let recipeCards;
 
 function hideAllSections() {
@@ -110,14 +132,27 @@ function handleNavigation(linkIndex, sectionIndexes) {
   });
 }
 
-// Get All Meal
+let today = new Date();
+today.toLocaleDateString("en-US", {
+  weekday: "long",
+  month: "short",
+  day: "numeric",
+});
 
+foodlogDate.innerHTML = today.toLocaleDateString("en-US", {
+  weekday: "long",
+  month: "short",
+  day: "numeric",
+});
+
+// Get All Meal
 async function getAllMeal(
   value = "Chicken",
   type = "category",
   isInitial = false,
 ) {
   try {
+    // foodlogDate.innerHTML =
     recipesGrid.innerHTML = `
       <div class="col-span-full flex flex-col items-center justify-center py-16">
         <i class="fa-solid fa-spinner fa-spin text-3xl text-emerald-600 mb-3"></i>
@@ -140,7 +175,11 @@ async function getAllMeal(
 
     const allMeal = resp.results;
 
-    recipesCount.innerHTML = `Showing ${allMeal.length} recipes`;
+    if (isInitial) {
+      recipesCount.innerHTML = `Showing ${allMeal.length} recipes for "${value}"`;
+    } else {
+      recipesCount.innerHTML = `Showing ${allMeal.length} recipes`;
+    }
 
     let mealBox = "";
 
@@ -262,6 +301,8 @@ async function getDescMeal(specialMealId) {
     meal = req.result;
 
     analyzeNutrition(meal);
+
+    logMealBtn.setAttribute("data-meal-id", meal.id);
 
     mealDetails.querySelector("img").setAttribute("src", meal.thumbnail);
     mealDetails.querySelector("img").setAttribute("alt", meal.name);
@@ -782,7 +823,386 @@ async function getByArea() {
         }
       });
     }
-  } catch (error) {}
+  } catch (error) {
+    console.error("Error fetching meal areas:", error);
+
+    btnArea.innerHTML = `
+    <p class="text-red-500 text-sm">
+      Failed to load cuisines. Please try again.
+    </p>
+  `;
+  }
 }
 
 getByArea();
+
+searchInput.addEventListener("input", function () {
+  const searchTerm = searchInput.value.trim();
+
+  if (searchTerm === "") {
+    getAllMeal("Chicken", "category", true);
+    return;
+  }
+
+  getAllMeal(searchTerm, "category" || "area", true);
+});
+
+let list;
+
+let currentCalories = 0;
+let currentProtein = 0;
+let currentCarbs = 0;
+let currentFat = 0;
+
+// LocalStrorage Saved
+
+if (localStorage.getItem("listTotalNuitron")) {
+  list = JSON.parse(localStorage.getItem("listTotalNuitron"));
+
+  currentCalories = list[0];
+  currentProtein = list[1];
+  currentCarbs = list[2];
+  currentFat = list[3];
+
+  displaySavedProgress();
+}
+
+let listLoggedItem = [];
+
+if (localStorage.getItem("loggedMeal")) {
+  listLoggedItem = JSON.parse(localStorage.getItem("loggedMeal"));
+  displayLoggedMeal();
+}
+
+confirmLogMeal.addEventListener("click", function () {
+  // Calories
+  currentCalories = updatePrograss(
+    mealDetail.data.perServing.calories,
+    2000,
+    caloriesSaveMeal,
+    caloriesParcentSave,
+    caloriesNumberSavee,
+    "bg-emerald-500",
+    "text-emerald-600",
+    "kcal",
+    currentCalories,
+  );
+
+  // Protein
+  currentProtein = updatePrograss(
+    mealDetail.data.perServing.protein,
+    50,
+    proteinSaveMeal,
+    proteinParcentSave,
+    proteinNumberSave,
+    "bg-blue-500",
+    "text-blue-600",
+    "g",
+    currentProtein,
+  );
+
+  // Carbs
+  currentCarbs = updatePrograss(
+    mealDetail.data.perServing.carbs,
+    250,
+    carbsSaveMeal,
+    carbsParcentSave,
+    carbsNumberSave,
+    "bg-amber-500",
+    "text-amber-600",
+    "g",
+    currentCarbs,
+  );
+
+  // Fat
+  currentFat = updatePrograss(
+    mealDetail.data.perServing.fat,
+    65,
+    fatSaveMeal,
+    fatParcentSave,
+    fatNumberSave,
+    "bg-purple-500",
+    "text-purple-600",
+    "g",
+    currentFat,
+  );
+
+  list = [currentCalories, currentProtein, currentCarbs, currentFat];
+
+  localStorage.setItem("listTotalNuitron", JSON.stringify(list));
+
+  const now = new Date();
+
+  const loggedMeal = {
+    id: meal.id,
+    mealSrc: meal.thumbnail,
+    name: meal.name,
+    calories: mealDetail.data.perServing.calories,
+    protein: mealDetail.data.perServing.protein,
+    carbs: mealDetail.data.perServing.carbs,
+    fat: mealDetail.data.perServing.fat,
+    time: new Date().toLocaleTimeString("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+  };
+
+  listLoggedItem.push(loggedMeal);
+
+  localStorage.setItem("loggedMeal", JSON.stringify(listLoggedItem));
+
+  displayLoggedMeal();
+
+  Swal.fire({
+    icon: "success",
+    title: "Meal Logged!",
+    html: `
+    <p>${meal.name} (${mealServings.value} serving) has been added to your daily log.</p>
+    <strong style="color: #20b486;">+${currentCalories} calories</strong>
+  `,
+    showConfirmButton: false,
+    timer: 3000,
+  });
+
+  logMealModal.classList.add("hidden");
+  mealServings.value = 1;
+});
+
+function updatePrograss(
+  currentValue,
+  maxValue,
+  typeSaveMeal,
+  typeParcentSave,
+  typeNumberSave,
+  normalBg,
+  normalText,
+  unit,
+  currentTotal,
+) {
+  currentTotal += Number(currentValue);
+
+  const percent = Math.min(Math.floor((currentTotal / maxValue) * 100), 100);
+
+  typeSaveMeal.innerHTML = `${percent}%`;
+
+  typeParcentSave.style.width = `${percent}%`;
+
+  typeNumberSave.innerHTML = `${currentTotal} ${unit}`;
+
+  if (percent >= 100) {
+    typeParcentSave.classList.remove(normalBg);
+    typeParcentSave.classList.add("bg-red-500");
+
+    typeSaveMeal.classList.remove(normalText);
+    typeSaveMeal.classList.add("text-red-500");
+  }
+
+  return currentTotal;
+}
+
+function displaySavedProgress() {
+  // Calories
+  const caloriesPercent = Math.min(
+    Math.floor((currentCalories / 2000) * 100),
+    100,
+  );
+
+  caloriesSaveMeal.innerHTML = `${caloriesPercent}%`;
+  caloriesParcentSave.style.width = `${caloriesPercent}%`;
+  caloriesNumberSavee.innerHTML = `${currentCalories} kcal`;
+
+  // Protein
+  const proteinPercent = Math.min(Math.floor((currentProtein / 50) * 100), 100);
+
+  proteinSaveMeal.innerHTML = `${proteinPercent}%`;
+  proteinParcentSave.style.width = `${proteinPercent}%`;
+  proteinNumberSave.innerHTML = `${currentProtein} g`;
+
+  // Carbs
+  const carbsPercent = Math.min(Math.floor((currentCarbs / 250) * 100), 100);
+
+  carbsSaveMeal.innerHTML = `${carbsPercent}%`;
+  carbsParcentSave.style.width = `${carbsPercent}%`;
+  carbsNumberSave.innerHTML = `${currentCarbs} g`;
+
+  // Fat
+  const fatPercent = Math.min(Math.floor((currentFat / 65) * 100), 100);
+
+  fatSaveMeal.innerHTML = `${fatPercent}%`;
+  fatParcentSave.style.width = `${fatPercent}%`;
+  fatNumberSave.innerHTML = `${currentFat} g`;
+}
+
+function displayLoggedMeal() {
+  loggedItemsList.innerHTML = "";
+
+  if (listLoggedItem.length === 0) {
+    clearFoodlog.style.display = "none";
+    loggedItemsList.innerHTML = `
+    <div class="text-center py-12">
+                  <div
+                    class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"
+                  >
+                    <i class="text-3xl text-gray-300" data-fa-i2svg=""
+                      ><svg
+                        class="svg-inline--fa fa-utensils"
+                        data-prefix="fas"
+                        data-icon="utensils"
+                        role="img"
+                        viewBox="0 0 512 512"
+                        aria-hidden="true"
+                        data-fa-i2svg=""
+                      >
+                        <path
+                          fill="currentColor"
+                          d="M63.9 14.4C63.1 6.2 56.2 0 48 0s-15.1 6.2-16 14.3L17.9 149.7c-1.3 6-1.9 12.1-1.9 18.2 0 45.9 35.1 83.6 80 87.7L96 480c0 17.7 14.3 32 32 32s32-14.3 32-32l0-224.4c44.9-4.1 80-41.8 80-87.7 0-6.1-.6-12.2-1.9-18.2L223.9 14.3C223.1 6.2 216.2 0 208 0s-15.1 6.2-15.9 14.4L178.5 149.9c-.6 5.7-5.4 10.1-11.1 10.1-5.8 0-10.6-4.4-11.2-10.2L143.9 14.6C143.2 6.3 136.3 0 128 0s-15.2 6.3-15.9 14.6L99.8 149.8c-.5 5.8-5.4 10.2-11.2 10.2-5.8 0-10.6-4.4-11.1-10.1L63.9 14.4zM448 0C432 0 320 32 320 176l0 112c0 35.3 28.7 64 64 64l32 0 0 128c0 17.7 14.3 32 32 32s32-14.3 32-32l0-448c0-17.7-14.3-32-32-32z"
+                        ></path></svg
+                    ></i>
+                  </div>
+                  <p class="text-gray-500 font-medium mb-2">
+                    No food logged today
+                  </p>
+                  <p class="text-gray-400 text-sm mb-4">
+                    Start tracking your nutrition by logging meals or scanning
+                    products
+                  </p>
+                  <div class="flex justify-center gap-3">
+                    <a
+                      href="#meals"
+                      class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-all"
+                    >
+                      <i data-fa-i2svg=""
+                        ><svg
+                          class="svg-inline--fa fa-plus"
+                          data-prefix="fas"
+                          data-icon="plus"
+                          role="img"
+                          viewBox="0 0 448 512"
+                          aria-hidden="true"
+                          data-fa-i2svg=""
+                        >
+                          <path
+                            fill="currentColor"
+                            d="M256 64c0-17.7-14.3-32-32-32s-32 14.3-32 32l0 160-160 0c-17.7 0-32 14.3-32 32s14.3 32 32 32l160 0 0 160c0 17.7 14.3 32 32 32s32-14.3 32-32l0-160 160 0c17.7 0 32-14.3 32-32s-14.3-32-32-32l-160 0 0-160z"
+                          ></path></svg
+                      ></i>
+                      Browse Recipes
+                    </a>
+                    <a
+                      href="/products"
+                      class="nav-link inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all"
+                    >
+                      <i data-fa-i2svg=""
+                        ><svg
+                          class="svg-inline--fa fa-barcode"
+                          data-prefix="fas"
+                          data-icon="barcode"
+                          role="img"
+                          viewBox="0 0 448 512"
+                          aria-hidden="true"
+                          data-fa-i2svg=""
+                        >
+                          <path
+                            fill="currentColor"
+                            d="M32 32C14.3 32 0 46.3 0 64L0 448c0 17.7 14.3 32 32 32s32-14.3 32-32L64 64c0-17.7-14.3-32-32-32zm88 0c-13.3 0-24 10.7-24 24l0 400c0 13.3 10.7 24 24 24s24-10.7 24-24l0-400c0-13.3-10.7-24-24-24zm72 32l0 384c0 17.7 14.3 32 32 32s32-14.3 32-32l0-384c0-17.7-14.3-32-32-32s-32 14.3-32 32zm208-8l0 400c0 13.3 10.7 24 24 24s24-10.7 24-24l0-400c0-13.3-10.7-24-24-24s-24 10.7-24 24zm-96 0l0 400c0 13.3 10.7 24 24 24s24-10.7 24-24l0-400c0-13.3-10.7-24-24-24s-24 10.7-24 24z"
+                          ></path></svg
+                      ></i>
+                      Scan Product
+                    </a>
+                  </div>
+                </div>
+    `;
+    return;
+  }
+
+  document.getElementById("itemRecipe").innerHTML =
+    `Logged Items (${listLoggedItem.length})`;
+
+  clearFoodlog.style.display = "block";
+
+  listLoggedItem.forEach((loggedMeal, index) => {
+    loggedItemsList.innerHTML += `
+      <div class="flex items-center justify-between bg-gray-50 rounded-xl p-4 hover:bg-gray-100 transition-all">
+
+        <div class="flex items-center gap-4">
+
+          <img
+            src="${loggedMeal.mealSrc}"
+            alt="${loggedMeal.name}"
+            class="w-14 h-14 rounded-xl object-cover"
+          >
+
+          <div>
+            <p class="font-semibold text-gray-900">
+              ${loggedMeal.name}
+            </p>
+
+            <p class="text-sm text-gray-500">
+              1 serving
+              <span class="mx-1">•</span>
+              <span class="text-emerald-600">Recipe</span>
+            </p>
+
+            <p class="text-xs text-gray-400 mt-1">
+              ${loggedMeal.time}
+            </p>
+          </div>
+
+        </div>
+
+        <div class="flex items-center gap-4">
+
+          <div class="text-right">
+            <p class="text-lg font-bold text-emerald-600">
+              ${Math.round(loggedMeal.calories)}
+            </p>
+
+            <p class="text-xs text-gray-500">
+              kcal
+            </p>
+          </div>
+
+          <div class="hidden md:flex gap-2 text-xs text-gray-500">
+            <span class="px-2 py-1 bg-blue-50 rounded">
+              ${loggedMeal.protein}g P
+            </span>
+
+            <span class="px-2 py-1 bg-amber-50 rounded">
+              ${loggedMeal.carbs}g C
+            </span>
+
+            <span class="px-2 py-1 bg-purple-50 rounded">
+              ${loggedMeal.fat}g F
+            </span>
+          </div>
+
+          <button
+            class="remove-foodlog-item text-gray-400 hover:text-red-500 transition-all p-2"
+            data-index="${index}"
+          >
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+
+        </div>
+
+      </div>
+    `;
+  });
+
+  let btnDele = document.querySelectorAll(".remove-foodlog-item");
+
+  for (let i = 0; i < btnDele.length; i++) {
+    btnDele[i].addEventListener("click", function () {
+      const index = Number(btnDele[i].getAttribute("data-index"));
+
+      listLoggedItem.splice(index, 1);
+
+      localStorage.setItem("loggedMeal", JSON.stringify(listLoggedItem));
+
+      document.getElementById("itemRecipe").innerHTML =
+        `Logged Items (${listLoggedItem.length})`;
+
+      displayLoggedMeal();
+    });
+  }
+}
