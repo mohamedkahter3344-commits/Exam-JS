@@ -85,22 +85,27 @@ const headerMenuBtn = document.getElementById("header-menu-btn");
 const sidebarOverlay = document.getElementById("sidebar-overlay");
 const sidebar = document.getElementById("sidebar");
 const sidebarCloseBtn = document.getElementById("sidebar-close-btn");
+const productCategories = document.getElementById("product-categories");
+const productsGrid = document.getElementById("products-grid");
+const productDetailModal = document.getElementById("product-detail-modal");
+const closeProductModal = document.querySelector(".close-product-modal");
+const closeProductSecond = document.querySelector(".close-product-modal-second");
 
 let recipeCards;
 
 // Show Layer And Responsive
 
-headerMenuBtn.addEventListener("click", function() {
+headerMenuBtn.addEventListener("click", function () {
   sidebarOverlay.classList.add("active");
   document.body.style.overflow = "hidden";
   sidebar.classList.add("open");
-})
+});
 
-sidebarCloseBtn.addEventListener("click", function() {
+sidebarCloseBtn.addEventListener("click", function () {
   sidebarOverlay.classList.remove("active");
   sidebar.classList.remove("open");
   document.body.style.overflow = "visible";
-})
+});
 
 function hideAllSections() {
   sections.forEach((section) => {
@@ -787,7 +792,6 @@ async function getByArea() {
     let resp = await req.json();
 
     let data = resp.results;
-    console.log(data);
 
     let mealArea = "";
 
@@ -1136,7 +1140,7 @@ function displayLoggedMeal() {
                   </div>
                 </div>
     `;
-    weeklyChart.classList.remove("grid","grid-cols-7")
+    weeklyChart.classList.remove("grid", "grid-cols-7");
     weeklyChart.innerHTML = `
      <div class="text-center text-gray-400">
                 <i class="fa-solid fa-chart-line text-4xl mb-2"></i>
@@ -1251,7 +1255,7 @@ function displayLoggedMeal() {
 
     const dayNumber = date.getDate();
 
-    weeklyChart.classList.add("grid","grid-cols-7");
+    weeklyChart.classList.add("grid", "grid-cols-7");
 
     weekBox += `
     <div class="text-center ${dayStyle}">
@@ -1353,3 +1357,384 @@ clearFoodlog.addEventListener("click", function () {
     }
   });
 });
+
+async function getBrowserCategory() {
+  try {
+    let req = await fetch(
+      "https://nutriplan-api.vercel.app/api/products/categories",
+    );
+
+    let resp = await req.json();
+
+    let dataType = resp.results;
+
+    const categoryStyle = {
+      "Breakfast Cereals": {
+        icon: "fa-wheat-awn",
+        color: "bg-orange-500",
+      },
+
+      Beverages: {
+        icon: "fa-bottle-water",
+        color: "bg-gradient-to-r from-blue-500 to-cyan-500",
+      },
+
+      Snacks: {
+        icon: "fa-cookie-bite",
+        color: "bg-pink-500",
+      },
+
+      "Dairy Products": {
+        icon: "fa-cheese",
+        color: "bg-blue-500",
+      },
+
+      Dairy: {
+        icon: "fa-cheese",
+        color: "bg-blue-500",
+      },
+
+      Cheeses: {
+        icon: "fa-cheese",
+        color: "bg-orange-500",
+      },
+
+      Yogurts: {
+        icon: "fa-bowl-food",
+        color: "bg-pink-500",
+      },
+
+      Chocolates: {
+        icon: "fa-cookie-bite",
+        color: "bg-orange-500",
+      },
+
+      "Biscuits & Cookies": {
+        icon: "fa-cookie",
+        color: "bg-amber-500",
+      },
+
+      "Ice Cream": {
+        icon: "fa-ice-cream",
+        color: "bg-pink-500",
+      },
+
+      Breads: {
+        icon: "fa-bread-slice",
+        color: "bg-amber-500",
+      },
+
+      Waters: {
+        icon: "fa-glass-water",
+        color: "bg-gradient-to-r from-blue-500 to-cyan-500",
+      },
+
+      Sodas: {
+        icon: "fa-bottle-droplet",
+        color: "bg-red-500",
+      },
+
+      Coffees: {
+        icon: "fa-mug-hot",
+        color: "bg-green-500",
+      },
+
+      Teas: {
+        icon: "fa-mug-saucer",
+        color: "bg-green-500",
+      },
+
+      Fruits: {
+        icon: "fa-apple-whole",
+        color: "bg-red-500",
+      },
+
+      Vegetables: {
+        icon: "fa-carrot",
+        color: "bg-green-500",
+      },
+
+      Meats: {
+        icon: "fa-drumstick-bite",
+        color: "bg-red-600",
+      },
+
+      "Fish & Seafood": {
+        icon: "fa-fish",
+        color: "bg-gradient-to-r from-blue-500 to-cyan-500",
+      },
+
+      "Plant-based Foods": {
+        icon: "fa-seedling",
+        color: "bg-emerald-500",
+      },
+
+      "Chips & Fries": {
+        icon: "fa-french-fries",
+        color: "bg-yellow-500",
+      },
+
+      Sauces: {
+        icon: "fa-bottle-droplet",
+        color: "bg-red-500",
+      },
+
+      Spreads: {
+        icon: "fa-jar",
+        color: "bg-amber-500",
+      },
+
+      Pasta: {
+        icon: "fa-wheat-awn",
+        color: "bg-orange-500",
+      },
+
+      Desserts: {
+        icon: "fa-cake-candles",
+        color: "bg-purple-500",
+      },
+    };
+
+    let dataTypeBox = "";
+
+    for (let i = 0; i < dataType.length; i++) {
+      const category = dataType[i];
+
+      const style = categoryStyle[category.name] || {
+        icon: "fa-utensils",
+        color: "from-orange-500 to-amber-500",
+      };
+
+      dataTypeBox += `
+            <button
+              class="product-category-btn flex-shrink-0 px-5 py-3
+              ${style.color}
+              text-white rounded-xl font-semibold
+              hover:brightness-110 hover:shadow-lg
+              transition-all duration-200"
+              data-category="${category.name}"
+            >
+              <i class="fa-solid ${style.icon} mr-2"></i>
+              ${category.name}
+            </button>
+`;
+    }
+
+    productCategories.innerHTML = dataTypeBox;
+
+    let productCategoryBtn = document.querySelectorAll(".product-category-btn");
+
+    for (let k = 0; k < productCategoryBtn.length; k++) {
+      productCategoryBtn[k].addEventListener("click", function () {
+        let categoryName = this.getAttribute("data-category").toLowerCase();
+
+        getProductByCategory(categoryName);
+      });
+    }
+  } catch (error) {
+    console.log(error);
+  }
+}
+
+getBrowserCategory();
+
+async function getBySearchCategory() {
+  let req = await fetch(
+    "https://nutriplan-api.vercel.app/api/products/search?q=nutella&page=1&limit=24",
+  );
+}
+
+let removeClasses = productsGrid.classList.remove(
+  "grid",
+  "grid-cols-1",
+  "md:grid-cols-2",
+  "lg:grid-cols-3",
+  "xl:grid-cols-4",
+  "gap-5",
+);
+
+productsGrid.innerHTML = `
+            <div id="products-empty" class="py-12">
+                  <div class="text-center">
+                      <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <i class="fa-solid fa-box-open"></i>
+                      </div>
+                      <p class="text-gray-500 text-lg mb-2">No products to display</p>
+                      <p class="text-gray-400 text-sm">Search for a product or browse by category</p>
+                  </div>
+              </div>
+`;
+async function getProductByCategory(categoryName) {
+  try {
+    productsGrid.classList.add(
+      "grid",
+      "grid-cols-1",
+      "md:grid-cols-2",
+      "lg:grid-cols-3",
+      "xl:grid-cols-4",
+      "gap-5",
+    );
+
+    productsGrid.innerHTML = `
+  <div class="flex items-center justify-center py-12">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+</div>
+  `;
+    let req = await fetch(
+      `https://nutriplan-api.vercel.app/api/products/category/${categoryName}`,
+    );
+
+    let resp = await req.json();
+
+    let dataProduct = resp.results;
+
+    if (dataProduct.length === 0) {
+      productsGrid.classList.remove(
+        "grid",
+        "grid-cols-1",
+        "md:grid-cols-2",
+        "lg:grid-cols-3",
+        "xl:grid-cols-4",
+        "gap-5",
+      );
+      productsGrid.innerHTML = `
+            <div id="products-empty" class="py-12">
+                  <div class="text-center">
+                      <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <i class="fa-solid fa-box-open"></i>
+                      </div>
+                      <p class="text-gray-500 text-lg mb-2">No products to display</p>
+                      <p class="text-gray-400 text-sm">Search for a product or browse by category</p>
+                  </div>
+              </div>
+`;
+      return;
+    }
+
+    const nutritionColors = {
+      a: "bg-green-500",
+      b: "bg-lime-500",
+      c: "bg-yellow-500",
+      d: "bg-orange-500",
+      e: "bg-red-500",
+    };
+
+    let productBox = "";
+
+    for (let j = 0; j < dataProduct.length; j++) {
+      const grade = dataProduct[j].nutritionGrade?.toLowerCase();
+
+      const gradeColor = nutritionColors[grade] || "bg-gray-400";
+      productBox += `
+    <div
+                class="product-card bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group"
+                data-barcode="${dataProduct[j].barcode}"
+              >
+                <div
+                  class="relative h-40 bg-gray-100 flex items-center justify-center overflow-hidden"
+                >
+                  <img
+                    class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300"
+                    src=${dataProduct[j].image}
+                    alt="${dataProduct[j].name}"
+                    loading="lazy"
+                  />
+
+                  <!-- Nutri-Score Badge -->
+                  <div
+                    class="absolute top-2 left-2 ${gradeColor} text-white text-xs font-bold px-2 py-1 rounded uppercase"
+                  >
+                    Nutri-Score ${dataProduct[j].nutritionGrade}
+                  </div>
+
+                  <!-- NOVA Badge -->
+                    ${
+                      dataProduct[j].novaGroup !== undefined
+                        ? `
+                          <div
+                            class="NOVABadge absolute top-2 right-2 ${gradeColor} text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center"
+                            title="NOVA ${dataProduct[j].novaGroup}"
+                          >
+                            ${dataProduct[j].novaGroup}
+                          </div>
+                        `
+                        : ""
+                    }
+                </div>
+
+                <div class="p-4">
+                  <p
+                    class="text-xs text-emerald-600 font-semibold mb-1 truncate"
+                  >
+                    ${dataProduct[j].brand}
+                  </p>
+                  <h3
+                    class="font-bold text-gray-900 mb-2 line-clamp-2 group-hover:text-emerald-600 transition-colors"
+                  >
+                    ${dataProduct[j].name}
+                  </h3>
+
+                  <div class="flex items-center gap-3 text-xs text-gray-500 mb-3">
+                    <span>
+                      <i class="fa-solid fa-weight-scale mr-1"></i>
+                      ${dataProduct[j].weight || "N/A"}
+                    </span>
+
+                    <span>
+                      <i class="fa-solid fa-fire mr-1"></i>
+                      ${dataProduct[j].nutrients.calories} kcal/100g
+                    </span>
+                  </div>
+
+                  <!-- Mini Nutrition -->
+                  <div class="grid grid-cols-4 gap-1 text-center">
+                    <div class="bg-emerald-50 rounded p-1.5">
+                      <p class="text-xs font-bold text-emerald-700">${dataProduct[j].nutrients.protein}g</p>
+                      <p class="text-[10px] text-gray-500">Protein</p>
+                    </div>
+                    <div class="bg-blue-50 rounded p-1.5">
+                      <p class="text-xs font-bold text-blue-700">${dataProduct[j].nutrients.carbs}g</p>
+                      <p class="text-[10px] text-gray-500">Carbs</p>
+                    </div>
+                    <div class="bg-purple-50 rounded p-1.5">
+                      <p class="text-xs font-bold text-purple-700">${dataProduct[j].nutrients.fat}g</p>
+                      <p class="text-[10px] text-gray-500">Fat</p>
+                    </div>
+                    <div class="bg-orange-50 rounded p-1.5">
+                      <p class="text-xs font-bold text-orange-700">${dataProduct[j].nutrients.sugar}g</p>
+                      <p class="text-[10px] text-gray-500">Sugar</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+    
+    
+    `;
+    }
+
+    productsGrid.innerHTML = productBox;
+
+    const productCard = document.querySelectorAll(".product-card");
+
+    for (let i = 0; i < productCard.length; i++) {
+      productCard[i].addEventListener("click", function (e) {
+        e.stopPropagation();
+
+        productDetailModal.classList.remove("hidden");
+      });
+    }
+    closeProductModal.addEventListener("click", function(e) {
+      e.stopPropagation();
+      closeModalScanner();
+    });
+    closeProductSecond.addEventListener("click", function(e) {
+      e.stopPropagation();
+      closeModalScanner();
+    });
+
+  } catch (error) {}
+}
+
+function closeModalScanner() {
+  productDetailModal.classList.add("hidden");
+}
