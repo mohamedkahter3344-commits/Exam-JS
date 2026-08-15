@@ -89,7 +89,14 @@ const productCategories = document.getElementById("product-categories");
 const productsGrid = document.getElementById("products-grid");
 const productDetailModal = document.getElementById("product-detail-modal");
 const closeProductModal = document.querySelector(".close-product-modal");
-const closeProductSecond = document.querySelector(".close-product-modal-second");
+const closeProductSecond = document.querySelector(
+  ".close-product-modal-second",
+);
+const imgModal = document.getElementById("imgModal");
+const productName = document.getElementById("productName");
+const brandName = document.getElementById("brandName");
+const nutriScoreProduct = document.getElementById("nutriScoreProduct");
+const statusProduct = document.getElementById("statusProduct");
 
 let recipeCards;
 
@@ -1564,6 +1571,38 @@ productsGrid.innerHTML = `
                   </div>
               </div>
 `;
+const nutritionStyles = {
+  a: {
+    badge: "bg-green-500",
+    box: "bg-green-50",
+    text: "Excellent",
+  },
+
+  b: {
+    badge: "bg-lime-500",
+    box: "bg-lime-50",
+    text: "Good",
+  },
+
+  c: {
+    badge: "bg-yellow-500",
+    box: "bg-yellow-50",
+    text: "Average",
+  },
+
+  d: {
+    badge: "bg-orange-500",
+    box: "bg-orange-50",
+    text: "Poor",
+  },
+
+  e: {
+    badge: "bg-red-500",
+    box: "bg-red-50",
+    text: "Bad",
+  },
+};
+let dataProduct;
 async function getProductByCategory(categoryName) {
   try {
     productsGrid.classList.add(
@@ -1586,7 +1625,7 @@ async function getProductByCategory(categoryName) {
 
     let resp = await req.json();
 
-    let dataProduct = resp.results;
+    dataProduct = resp.results;
 
     if (dataProduct.length === 0) {
       productsGrid.classList.remove(
@@ -1641,11 +1680,18 @@ async function getProductByCategory(categoryName) {
                   />
 
                   <!-- Nutri-Score Badge -->
-                  <div
-                    class="absolute top-2 left-2 ${gradeColor} text-white text-xs font-bold px-2 py-1 rounded uppercase"
-                  >
-                    Nutri-Score ${dataProduct[j].nutritionGrade}
-                  </div>
+                ${
+                  dataProduct[j].nutritionGrade
+                    ? `
+                          <div
+                            class="absolute top-2 left-2 ${gradeColor}
+                            text-white text-xs font-bold px-2 py-1 rounded uppercase"
+                          >
+                            Nutri-Score ${dataProduct[j].nutritionGrade}
+                          </div>
+                        `
+                    : ""
+                }
 
                   <!-- NOVA Badge -->
                     ${
@@ -1718,20 +1764,67 @@ async function getProductByCategory(categoryName) {
 
     for (let i = 0; i < productCard.length; i++) {
       productCard[i].addEventListener("click", function (e) {
+        const product = dataProduct[i];
         e.stopPropagation();
 
         productDetailModal.classList.remove("hidden");
+
+        imgModal.setAttribute("src", `${product.image}`);
+        productName.innerHTML = product.name;
+        brandName.innerHTML = product.brand;
+        if (
+          product.nutritionGrade &&
+          product.nutritionGrade.toLowerCase() !== "unknown"
+        ) {
+          nutriScoreProduct.parentElement.classList.remove("hidden");
+          nutriScoreProduct.innerHTML = product.nutritionGrade.toUpperCase();
+        } else {
+          nutriScoreProduct.parentElement.classList.add("hidden");
+        }
+
+        const grade = product.nutritionGrade?.toLowerCase();
+
+        if (grade && nutritionStyles[grade]) {
+          const style = nutritionStyles[grade];
+
+          nutriScoreProduct.parentElement.classList.remove(
+            "bg-green-50",
+            "bg-lime-50",
+            "bg-yellow-50",
+            "bg-orange-50",
+            "bg-red-50",
+          );
+
+          nutriScoreProduct.classList.remove(
+            "bg-green-500",
+            "bg-lime-500",
+            "bg-yellow-500",
+            "bg-orange-500",
+            "bg-red-500",
+          );
+
+          nutriScoreProduct.parentElement.classList.add(style.box);
+          nutriScoreProduct.classList.add(style.badge);
+
+          nutriScoreProduct.innerHTML = grade.toUpperCase();
+
+          // لو عندك مكان لاسم التقييم
+          nutritionDescription.innerHTML = style.text;
+
+          nutriScoreProduct.parentElement.classList.remove("hidden");
+        } else {
+          nutriScoreProduct.parentElement.classList.add("hidden");
+        }
       });
     }
-    closeProductModal.addEventListener("click", function(e) {
+    closeProductModal.addEventListener("click", function (e) {
       e.stopPropagation();
       closeModalScanner();
     });
-    closeProductSecond.addEventListener("click", function(e) {
+    closeProductSecond.addEventListener("click", function (e) {
       e.stopPropagation();
       closeModalScanner();
     });
-
   } catch (error) {}
 }
 

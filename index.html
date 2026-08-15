@@ -890,16 +890,17 @@
                     class="w-32 h-32 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden flex-shrink-0"
                   >
                     <img
+                      id="imgModal"
                       src="https://images.openfoodfacts.org/images/products/000/980/000/0753/front_en.6.400.jpg"
                       alt="Nutella"
                       class="w-full h-full object-contain"
                     />
                   </div>
                   <div class="flex-1">
-                    <p class="text-sm text-emerald-600 font-semibold mb-1">
+                    <p class="text-sm text-emerald-600 font-semibold mb-1" id="productName">
                       Nutella
                     </p>
-                    <h2 class="text-2xl font-bold text-gray-900 mb-2">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-2" id="brandName">
                       Nutella
                     </h2>
                     <p class="text-sm text-gray-500 mb-3"></p>
@@ -910,6 +911,7 @@
                         style="background-color: #ee810020"
                       >
                         <span
+                        id="nutriScoreProduct"
                           class="w-8 h-8 rounded flex items-center justify-center text-white font-bold"
                           style="background-color: #ee8100"
                         >
@@ -919,7 +921,7 @@
                           <p class="text-xs font-bold" style="color: #ee8100">
                             Nutri-Score
                           </p>
-                          <p class="text-[10px] text-gray-600">Poor</p>
+                          <p class="text-[10px] text-gray-600" id="statusProduct">Poor</p>
                         </div>
                       </div>
 
