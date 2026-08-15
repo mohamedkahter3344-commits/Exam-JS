@@ -79,7 +79,28 @@ const fatParcentSave = document.getElementById("fatParcentSave");
 const fatNumberSave = document.getElementById("fatNumberSave");
 const loggedItemsList = document.getElementById("logged-items-list");
 const clearFoodlog = document.getElementById("clear-foodlog");
+
+const weeklyChart = document.getElementById("weekly-chart");
+const headerMenuBtn = document.getElementById("header-menu-btn");
+const sidebarOverlay = document.getElementById("sidebar-overlay");
+const sidebar = document.getElementById("sidebar");
+const sidebarCloseBtn = document.getElementById("sidebar-close-btn");
+
 let recipeCards;
+
+// Show Layer And Responsive
+
+headerMenuBtn.addEventListener("click", function() {
+  sidebarOverlay.classList.add("active");
+  document.body.style.overflow = "hidden";
+  sidebar.classList.add("open");
+})
+
+sidebarCloseBtn.addEventListener("click", function() {
+  sidebarOverlay.classList.remove("active");
+  sidebar.classList.remove("open");
+  document.body.style.overflow = "visible";
+})
 
 function hideAllSections() {
   sections.forEach((section) => {
@@ -875,9 +896,10 @@ if (localStorage.getItem("loggedMeal")) {
 }
 
 confirmLogMeal.addEventListener("click", function () {
+  const servings = Number(mealServings.value);
   // Calories
   currentCalories = updatePrograss(
-    mealDetail.data.perServing.calories,
+    mealDetail.data.perServing.calories * servings,
     2000,
     caloriesSaveMeal,
     caloriesParcentSave,
@@ -890,7 +912,7 @@ confirmLogMeal.addEventListener("click", function () {
 
   // Protein
   currentProtein = updatePrograss(
-    mealDetail.data.perServing.protein,
+    mealDetail.data.perServing.protein * servings,
     50,
     proteinSaveMeal,
     proteinParcentSave,
@@ -903,7 +925,7 @@ confirmLogMeal.addEventListener("click", function () {
 
   // Carbs
   currentCarbs = updatePrograss(
-    mealDetail.data.perServing.carbs,
+    mealDetail.data.perServing.carbs * servings,
     250,
     carbsSaveMeal,
     carbsParcentSave,
@@ -916,7 +938,7 @@ confirmLogMeal.addEventListener("click", function () {
 
   // Fat
   currentFat = updatePrograss(
-    mealDetail.data.perServing.fat,
+    mealDetail.data.perServing.fat * servings,
     65,
     fatSaveMeal,
     fatParcentSave,
@@ -934,17 +956,19 @@ confirmLogMeal.addEventListener("click", function () {
   const now = new Date();
 
   const loggedMeal = {
+    mealServe: `${servings} servings`,
     id: meal.id,
     mealSrc: meal.thumbnail,
     name: meal.name,
-    calories: mealDetail.data.perServing.calories,
-    protein: mealDetail.data.perServing.protein,
-    carbs: mealDetail.data.perServing.carbs,
-    fat: mealDetail.data.perServing.fat,
+    calories: mealDetail.data.perServing.calories * servings,
+    protein: mealDetail.data.perServing.protein * servings,
+    carbs: mealDetail.data.perServing.carbs * servings,
+    fat: mealDetail.data.perServing.fat * servings,
     time: new Date().toLocaleTimeString("en-US", {
       hour: "2-digit",
       minute: "2-digit",
     }),
+    date: new Date().toISOString().split("T")[0],
   };
 
   listLoggedItem.push(loggedMeal);
@@ -1112,6 +1136,13 @@ function displayLoggedMeal() {
                   </div>
                 </div>
     `;
+    weeklyChart.classList.remove("grid","grid-cols-7")
+    weeklyChart.innerHTML = `
+     <div class="text-center text-gray-400">
+                <i class="fa-solid fa-chart-line text-4xl mb-2"></i>
+                <p>Weekly nutrition chart will appear here</p>
+              </div>
+    `;
     return;
   }
 
@@ -1138,7 +1169,7 @@ function displayLoggedMeal() {
             </p>
 
             <p class="text-sm text-gray-500">
-              1 serving
+              ${loggedMeal.mealServe}
               <span class="mx-1">•</span>
               <span class="text-emerald-600">Recipe</span>
             </p>
@@ -1189,20 +1220,136 @@ function displayLoggedMeal() {
     `;
   });
 
+  let weekBox = "";
+
+  const today = new Date();
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date(today);
+    date.setDate(today.getDate() - i);
+
+    const dateString = date.toISOString().split("T")[0];
+
+    const mealsOfDay = listLoggedItem.filter(
+      (meal) => meal.date === dateString,
+    );
+
+    const dayStyle =
+      mealsOfDay.length > 0 ? "bg-indigo-100 rounded-xl" : "bg-gray-50";
+
+    const totalStyle =
+      mealsOfDay.length > 0 ? "text-emerald-600" : "text-gray-300";
+
+    const totalCalories = mealsOfDay.reduce(
+      (total, meal) => total + Number(meal.calories),
+      0,
+    );
+
+    const dayName = date.toLocaleDateString("en-US", {
+      weekday: "short",
+    });
+
+    const dayNumber = date.getDate();
+
+    weeklyChart.classList.add("grid","grid-cols-7");
+
+    weekBox += `
+    <div class="text-center ${dayStyle}">
+      <p class="text-xs text-gray-500 mb-1">
+        ${dayName}
+      </p>
+
+      <p class="text-sm font-medium text-gray-900">
+        ${dayNumber}
+      </p>
+
+      <div class="mt-2 ${totalStyle}">
+        <p class="text-lg font-bold">
+          ${Math.round(totalCalories)}
+        </p>
+
+        <p class="text-xs">
+          kcal
+        </p>
+
+        <p class="text-xs text-gray-400 mt-1">
+          ${mealsOfDay.length} items
+        </p>
+      </div>
+    </div>
+  `;
+  }
+
+  weeklyChart.innerHTML = weekBox;
+
   let btnDele = document.querySelectorAll(".remove-foodlog-item");
 
   for (let i = 0; i < btnDele.length; i++) {
     btnDele[i].addEventListener("click", function () {
       const index = Number(btnDele[i].getAttribute("data-index"));
 
+      const deletedMeal = listLoggedItem[index];
+
+      currentCalories -= Number(deletedMeal.calories);
+      currentProtein -= Number(deletedMeal.protein);
+      currentCarbs -= Number(deletedMeal.carbs);
+      currentFat -= Number(deletedMeal.fat);
+
+      currentCalories = Math.max(0, currentCalories);
+      currentProtein = Math.max(0, currentProtein);
+      currentCarbs = Math.max(0, currentCarbs);
+      currentFat = Math.max(0, currentFat);
+
       listLoggedItem.splice(index, 1);
 
       localStorage.setItem("loggedMeal", JSON.stringify(listLoggedItem));
 
-      document.getElementById("itemRecipe").innerHTML =
-        `Logged Items (${listLoggedItem.length})`;
+      list = [currentCalories, currentProtein, currentCarbs, currentFat];
+
+      localStorage.setItem("listTotalNuitron", JSON.stringify(list));
+
+      displaySavedProgress();
 
       displayLoggedMeal();
     });
   }
 }
+
+clearFoodlog.addEventListener("click", function () {
+  Swal.fire({
+    title: "Clear Today's Log?",
+    text: "This will remove all logged food items for today.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#3085d6",
+    cancelButtonColor: "#d33",
+    confirmButtonText: "Yes, clear it!",
+  }).then((result) => {
+    if (result.isConfirmed) {
+      listLoggedItem = [];
+
+      currentCalories = 0;
+      currentProtein = 0;
+      currentCarbs = 0;
+      currentFat = 0;
+
+      localStorage.setItem("loggedMeal", JSON.stringify(listLoggedItem));
+
+      localStorage.setItem("listTotalNuitron", JSON.stringify([0, 0, 0, 0]));
+
+      displayLoggedMeal();
+      displaySavedProgress();
+
+      document.getElementById("itemRecipe").innerHTML =
+        `Logged Items (${listLoggedItem.length})`;
+
+      Swal.fire({
+        title: "Deleted!",
+        text: "Your food log has been cleared.",
+        icon: "success",
+        timer: 1500,
+        showConfirmButton: false,
+      });
+    }
+  });
+});
