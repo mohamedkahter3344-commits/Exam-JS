@@ -1010,7 +1010,7 @@
                   <div
                     class="text-center mb-4 pb-4 border-b border-emerald-200"
                   >
-                    <p class="text-4xl font-bold text-gray-900">0</p>
+                    <p class="text-4xl font-bold text-gray-900" id="calorieModalScan">0</p>
                     <p class="text-sm text-gray-500">Calories</p>
                   </div>
 
@@ -1018,41 +1018,45 @@
                     <div class="text-center">
                       <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
                         <div
+                        id="proteinProgressScan"
                           class="bg-emerald-500 h-2 rounded-full"
                           style="width: 0%"
                         ></div>
                       </div>
-                      <p class="text-lg font-bold text-emerald-600">0.0g</p>
+                      <p class="text-lg font-bold text-emerald-600" id="proteinModalScan">0.0g</p>
                       <p class="text-xs text-gray-500">Protein</p>
                     </div>
                     <div class="text-center">
                       <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
                         <div
+                        id="carbProgressScan"
                           class="bg-blue-500 h-2 rounded-full"
                           style="width: 0%"
                         ></div>
                       </div>
-                      <p class="text-lg font-bold text-blue-600">0.0g</p>
+                      <p class="text-lg font-bold text-blue-600" id="carbModalScan">0.0g</p>
                       <p class="text-xs text-gray-500">Carbs</p>
                     </div>
                     <div class="text-center">
                       <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
                         <div
+                        id="fatProgressScan"
                           class="bg-purple-500 h-2 rounded-full"
                           style="width: 0%"
                         ></div>
                       </div>
-                      <p class="text-lg font-bold text-purple-600">0.0g</p>
+                      <p class="text-lg font-bold text-purple-600" id="fatModalScan">0.0g</p>
                       <p class="text-xs text-gray-500">Fat</p>
                     </div>
                     <div class="text-center">
                       <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
                         <div
+                        id="sugarProgressScan"
                           class="bg-orange-500 h-2 rounded-full"
                           style="width: 0%"
                         ></div>
                       </div>
-                      <p class="text-lg font-bold text-orange-600">0.0g</p>
+                      <p class="text-lg font-bold text-orange-600" id="sugarModalScan">0.0g</p>
                       <p class="text-xs text-gray-500">Sugar</p>
                     </div>
                   </div>
@@ -1061,11 +1065,11 @@
                     class="grid grid-cols-3 gap-4 mt-4 pt-4 border-t border-emerald-200"
                   >
                     <div class="text-center">
-                      <p class="text-sm font-semibold text-gray-900">0.0g</p>
+                      <p class="text-sm font-semibold text-gray-900" id="saturModalScan">0.0g</p>
                       <p class="text-xs text-gray-500">Saturated Fat</p>
                     </div>
                     <div class="text-center">
-                      <p class="text-sm font-semibold text-gray-900">0.0g</p>
+                      <p class="text-sm font-semibold text-gray-900" id="fiberModalScan">0.0g</p>
                       <p class="text-xs text-gray-500">Fiber</p>
                     </div>
                     <div class="text-center">
@@ -1098,16 +1102,17 @@
                     ></i>
                     Ingredients
                   </h3>
-                  <p class="text-sm text-gray-600 leading-relaxed">
-                    SUGAR, PALM OIL, HAZELNUTS, SKIM MILK, COCOA, LECITHIN AS
-                    EMULSIFIER, VANILLIN: AN ARTIFICIAL FLAVOR
+                  <p class="text-sm text-gray-600 leading-relaxed" id="productScanIng">
+                    
                   </p>
                 </div>
 
                 <div
+                id="allergensContainer"
                   class="bg-red-50 rounded-xl p-5 mb-6 border border-red-200"
                 >
                   <h3
+                  
                     class="font-bold text-red-700 mb-2 flex items-center gap-2"
                   >
                     <i data-fa-i2svg=""
