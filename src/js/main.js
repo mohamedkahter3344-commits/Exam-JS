@@ -97,7 +97,12 @@ const productName = document.getElementById("productName");
 const brandName = document.getElementById("brandName");
 const nutriScoreProduct = document.getElementById("nutriScoreProduct");
 const statusProduct = document.getElementById("statusProduct");
-
+const productSearchInput = document.getElementById("product-search-input");
+const searchProductBtn = document.getElementById("search-product-btn");
+const lookupBarcodeBtn = document.getElementById("lookup-barcode-btn");
+const barcodeInput = document.getElementById("barcode-input");
+const productsCount = document.getElementById("products-count");
+const nutriScoreFilter = document.querySelectorAll(".nutri-score-filter");
 let recipeCards;
 
 // Show Layer And Responsive
@@ -1545,20 +1550,48 @@ async function getBrowserCategory() {
 
 getBrowserCategory();
 
-async function getBySearchCategory() {
+async function getBySearchCategory(searchProduct) {
   let req = await fetch(
-    "https://nutriplan-api.vercel.app/api/products/search?q=nutella&page=1&limit=24",
+    `https://nutriplan-api.vercel.app/api/products/search?q=${searchProduct}&page=1&limit=24`,
   );
+
+  let resp = await req.json();
+
+  dataProduct = resp.results;
+
+  displayProducts();
+  addProductClickEvents();
 }
 
-let removeClasses = productsGrid.classList.remove(
-  "grid",
-  "grid-cols-1",
-  "md:grid-cols-2",
-  "lg:grid-cols-3",
-  "xl:grid-cols-4",
-  "gap-5",
-);
+searchProductBtn.addEventListener("click", async function () {
+  try {
+    const searchValue = productSearchInput.value.trim();
+
+    if (searchValue === "") {
+      Swal.fire({
+        icon: "warning",
+        title: "Empty Search",
+        text: "Please enter a product name first.",
+        confirmButtonText: "OK",
+      });
+
+      productsCount.innerHTML = `Write The Input Search`;
+
+      return;
+    }
+
+    productsGrid.innerHTML = `
+    <div class="flex items-center justify-center py-12">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+    </div>
+    `;
+
+    await getBySearchCategory(searchValue);
+    productsCount.innerHTML = `Found ${dataProduct.length} products for "${searchValue}"`;
+  } catch (error) {
+    console.log("error");
+  }
+});
 
 productsGrid.innerHTML = `
             <div id="products-empty" class="py-12">
@@ -1601,6 +1634,14 @@ const nutritionStyles = {
     box: "bg-red-50",
     text: "Bad",
   },
+};
+
+const nutritionColors = {
+  a: "bg-green-500",
+  b: "bg-lime-500",
+  c: "bg-yellow-500",
+  d: "bg-orange-500",
+  e: "bg-red-500",
 };
 let dataProduct;
 async function getProductByCategory(categoryName) {
@@ -1647,24 +1688,50 @@ async function getProductByCategory(categoryName) {
                   </div>
               </div>
 `;
+      productsCount.innerHTML = `No products found in ${categoryName}`;
       return;
     }
 
-    const nutritionColors = {
-      a: "bg-green-500",
-      b: "bg-lime-500",
-      c: "bg-yellow-500",
-      d: "bg-orange-500",
-      e: "bg-red-500",
-    };
+    productsCount.innerHTML = `Found ${dataProduct.length} products for "${categoryName}"`;
 
-    let productBox = "";
+    // products
 
-    for (let j = 0; j < dataProduct.length; j++) {
-      const grade = dataProduct[j].nutritionGrade?.toLowerCase();
+    displayProducts();
 
-      const gradeColor = nutritionColors[grade] || "bg-gray-400";
-      productBox += `
+    addProductClickEvents();
+  } catch (error) {
+    productsGrid.innerHTML = `
+      <div class="py-12">
+        <div class="text-center">
+          <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fa-solid fa-box-open text-3xl text-gray-400"></i>
+          </div>
+
+          <p class="text-gray-500 text-lg mb-2">
+            Product not found
+          </p>
+
+          <p class="text-gray-400 text-sm">
+            Please check the barcode and try again
+          </p>
+        </div>
+      </div>
+    `;
+  }
+}
+
+function closeModalScanner() {
+  productDetailModal.classList.add("hidden");
+}
+
+function displayProducts() {
+  let productBox = "";
+
+  for (let j = 0; j < dataProduct.length; j++) {
+    const grade = dataProduct[j].nutritionGrade?.toLowerCase(); //
+
+    const gradeColor = nutritionColors[grade] || "bg-gray-400"; //
+    productBox += `
     <div
                 class="product-card bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg transition-all cursor-pointer group"
                 data-barcode="${dataProduct[j].barcode}"
@@ -1735,19 +1802,19 @@ async function getProductByCategory(categoryName) {
                   <!-- Mini Nutrition -->
                   <div class="grid grid-cols-4 gap-1 text-center">
                     <div class="bg-emerald-50 rounded p-1.5">
-                      <p class="text-xs font-bold text-emerald-700">${dataProduct[j].nutrients.protein}g</p>
+                      <p class="text-xs font-bold text-emerald-700">${dataProduct[j].nutrients.protein.toFixed(2)}g</p>
                       <p class="text-[10px] text-gray-500">Protein</p>
                     </div>
                     <div class="bg-blue-50 rounded p-1.5">
-                      <p class="text-xs font-bold text-blue-700">${dataProduct[j].nutrients.carbs}g</p>
+                      <p class="text-xs font-bold text-blue-700">${dataProduct[j].nutrients.carbs.toFixed(2)}g</p>
                       <p class="text-[10px] text-gray-500">Carbs</p>
                     </div>
                     <div class="bg-purple-50 rounded p-1.5">
-                      <p class="text-xs font-bold text-purple-700">${dataProduct[j].nutrients.fat}g</p>
+                      <p class="text-xs font-bold text-purple-700">${dataProduct[j].nutrients.fat.toFixed(2)}g</p>
                       <p class="text-[10px] text-gray-500">Fat</p>
                     </div>
                     <div class="bg-orange-50 rounded p-1.5">
-                      <p class="text-xs font-bold text-orange-700">${dataProduct[j].nutrients.sugar}g</p>
+                      <p class="text-xs font-bold text-orange-700">${dataProduct[j].nutrients.sugar.toFixed(2)}g</p>
                       <p class="text-[10px] text-gray-500">Sugar</p>
                     </div>
                   </div>
@@ -1756,78 +1823,192 @@ async function getProductByCategory(categoryName) {
     
     
     `;
-    }
+  }
 
-    productsGrid.innerHTML = productBox;
+  productsGrid.innerHTML = productBox;
 
-    const productCard = document.querySelectorAll(".product-card");
+  if (dataProduct.length <= 0) {
+    productsGrid.classList.remove(
+      "grid",
+      "grid-cols-1",
+      "md:grid-cols-2",
+      "lg:grid-cols-3",
+      "xl:grid-cols-4",
+      "gap-5",
+    );
 
-    for (let i = 0; i < productCard.length; i++) {
-      productCard[i].addEventListener("click", function (e) {
-        const product = dataProduct[i];
+    productsGrid.innerHTML = `
+        <div id="products-empty" class="py-12">
+          <div class="text-center">
+            <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <i class="fa-solid fa-magnifying-glass text-3xl text-gray-400"></i>
+            </div>
+
+            <p class="text-gray-500 text-lg mb-2">
+              No products found
+            </p>
+
+            <p class="text-gray-400 text-sm">
+              Try searching with a different product name
+            </p>
+          </div>
+        </div>
+      `;
+
+    return;
+  }
+}
+
+function addProductClickEvents() {
+  const productCard = document.querySelectorAll(".product-card");
+
+  for (let i = 0; i < productCard.length; i++) {
+    productCard[i].addEventListener("click", function (e) {
+      e.stopPropagation();
+
+      const product = dataProduct[i];
+
+      productDetailModal.classList.remove("hidden");
+
+      imgModal.src = product.image;
+      productName.innerHTML = product.name;
+      brandName.innerHTML = product.brand;
+
+      if (
+        product.nutritionGrade &&
+        product.nutritionGrade.toLowerCase() !== "unknown"
+      ) {
+        nutriScoreProduct.parentElement.classList.remove("hidden");
+
+        nutriScoreProduct.innerHTML = product.nutritionGrade.toUpperCase();
+      } else {
+        nutriScoreProduct.parentElement.classList.add("hidden");
+      }
+
+      closeProductModal.addEventListener("click", function (e) {
         e.stopPropagation();
-
-        productDetailModal.classList.remove("hidden");
-
-        imgModal.setAttribute("src", `${product.image}`);
-        productName.innerHTML = product.name;
-        brandName.innerHTML = product.brand;
-        if (
-          product.nutritionGrade &&
-          product.nutritionGrade.toLowerCase() !== "unknown"
-        ) {
-          nutriScoreProduct.parentElement.classList.remove("hidden");
-          nutriScoreProduct.innerHTML = product.nutritionGrade.toUpperCase();
-        } else {
-          nutriScoreProduct.parentElement.classList.add("hidden");
-        }
-
-        const grade = product.nutritionGrade?.toLowerCase();
-
-        if (grade && nutritionStyles[grade]) {
-          const style = nutritionStyles[grade];
-
-          nutriScoreProduct.parentElement.classList.remove(
-            "bg-green-50",
-            "bg-lime-50",
-            "bg-yellow-50",
-            "bg-orange-50",
-            "bg-red-50",
-          );
-
-          nutriScoreProduct.classList.remove(
-            "bg-green-500",
-            "bg-lime-500",
-            "bg-yellow-500",
-            "bg-orange-500",
-            "bg-red-500",
-          );
-
-          nutriScoreProduct.parentElement.classList.add(style.box);
-          nutriScoreProduct.classList.add(style.badge);
-
-          nutriScoreProduct.innerHTML = grade.toUpperCase();
-
-          // لو عندك مكان لاسم التقييم
-          nutritionDescription.innerHTML = style.text;
-
-          nutriScoreProduct.parentElement.classList.remove("hidden");
-        } else {
-          nutriScoreProduct.parentElement.classList.add("hidden");
-        }
+        closeModalScanner();
       });
-    }
-    closeProductModal.addEventListener("click", function (e) {
-      e.stopPropagation();
-      closeModalScanner();
+      closeProductSecond.addEventListener("click", function (e) {
+        e.stopPropagation();
+        closeModalScanner();
+      });
     });
-    closeProductSecond.addEventListener("click", function (e) {
-      e.stopPropagation();
-      closeModalScanner();
-    });
-  } catch (error) {}
+  }
 }
 
-function closeModalScanner() {
-  productDetailModal.classList.add("hidden");
+let resp;
+async function getProductByBarcode(barcode) {
+  try {
+    const req = await fetch(
+      `https://nutriplan-api.vercel.app/api/products/barcode/${barcode}`,
+    );
+
+    if (!req.ok) {
+      throw new Error(`HTTP Error: ${req.status}`);
+    }
+
+    resp = await req.json();
+
+    console.log("Barcode Product:", resp);
+    dataProduct = [resp.result];
+
+    displayProducts();
+    addProductClickEvents();
+  } catch (error) {
+    console.error("Barcode Error:", error);
+
+    productsGrid.classList.remove(
+      "grid",
+      "grid-cols-1",
+      "md:grid-cols-2",
+      "lg:grid-cols-3",
+      "xl:grid-cols-4",
+      "gap-5",
+    );
+
+    productsGrid.innerHTML = `
+      <div class="py-12">
+        <div class="text-center">
+          <div class="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <i class="fa-solid fa-box-open text-3xl text-gray-400"></i>
+          </div>
+
+          <p class="text-gray-500 text-lg mb-2">
+            Product not found
+          </p>
+
+          <p class="text-gray-400 text-sm">
+            Please check the barcode and try again
+          </p>
+        </div>
+      </div>
+    `;
+  }
 }
+
+lookupBarcodeBtn.addEventListener("click", async function () {
+  productsGrid.innerHTML = `
+<div class="flex items-center justify-center py-12">
+  <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+</div>
+`;
+  try {
+    const searchBarcode = barcodeInput.value.trim();
+
+    if (searchBarcode === "") {
+      Swal.fire({
+        icon: "warning",
+        title: "Empty Search",
+        text: "Please enter a product Barcode.",
+        confirmButtonText: "OK",
+      });
+
+      productsCount.innerHTML = `No product found with barcode`;
+
+      return;
+    }
+
+    await getProductByBarcode(searchBarcode);
+    productsCount.innerHTML = `Found product: ${resp.result.name}`;
+    if (+searchBarcode !== +resp.result.barcode) {
+      productsCount.innerHTML = `No product found with barcode: "${searchBarcode}"`;
+    }
+  } catch (error) {}
+});
+
+nutriScoreFilter.forEach((button) => {
+  button.addEventListener("click", () => {
+    nutriScoreFilter.forEach((btn) => {
+      btn.classList.remove(
+        "bg-emerald-600",
+        "text-white",
+
+        "bg-green-100",
+        "text-green-700",
+
+        "bg-lime-100",
+        "text-lime-700",
+
+        "bg-yellow-100",
+        "text-yellow-700",
+
+        "bg-orange-100",
+        "text-orange-700",
+
+        "bg-red-100",
+        "text-red-700",
+      );
+
+      btn.classList.add("bg-gray-100", "text-gray-700");
+    });
+    if (button.getAttribute("data-grade") === "") {
+      getBySearchCategory(productSearchInput.value.trim())
+      productsCount.innerHTML = `Found ${dataProduct.length} products for "${productSearchInput.value.trim()}"`;
+    }
+    
+    button.classList.remove("bg-gray-100", "text-gray-700");
+
+    button.classList.add("bg-emerald-600", "text-white");
+  });
+});
